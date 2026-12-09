@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Transcritor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23111'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fafaf9;
+    --surface: #ffffff;
+    --fg: #111111;
+    --muted: #6b6b70;
+    --faint: #a3a3a8;
+    --line: #e7e7e4;
+    --soft: #f1f1ef;
+    --danger: #c4372b;
+    --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 1px 1px rgb(0 0 0 / .03);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b0c;
+      --surface: #131315;
+      --fg: #ededee;
+      --muted: #9b9ba1;
+      --faint: #5c5c63;
+      --line: #232326;
+      --soft: #1a1a1d;
+      --danger: #ff7b6e;
+      --shadow: none;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; border-radius: 6px; }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: max(48px, 11vh) 20px 64px; min-height: 100vh; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--fg); }
+  main { flex: 1; }
+
+  h1 { font-size: clamp(36px, 7vw, 52px); line-height: 1.02; letter-spacing: -.045em; font-weight: 650; margin: 56px 0 12px; }
+  .lede { margin: 0 0 36px; color: var(--muted); font-size: 17px; }
+
+  .drop {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 52px 24px; text-align: center; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .drop:hover { border-color: var(--faint); }
+  .drop.over { border-color: var(--fg); background: var(--soft); transform: scale(1.005); }
+  .drop svg { width: 22px; height: 22px; margin-bottom: 14px; stroke: var(--fg); }
+  .drop strong { font-weight: 550; font-size: 16px; }
+  .drop span { color: var(--muted); font-size: 14px; }
+  .drop u { text-underline-offset: 3px; text-decoration-color: var(--faint); }
+
+  .options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--soft); border-radius: 999px; }
+  .seg button {
+    border: 0; background: transparent; cursor: pointer; padding: 6px 14px; border-radius: 999px;
+    font-size: 14px; color: var(--muted); transition: color .15s, background .15s;
+  }
+  .seg button:hover { color: var(--fg); }
+  .seg button[aria-checked="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+  .terms {
+    flex: 1 1 220px; min-width: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+    padding: 7px 2px; font-size: 14px; border-radius: 0; transition: border-color .15s;
+  }
+  .terms::placeholder { color: var(--faint); }
+  .terms:focus { outline: none; border-color: var(--fg); }
+
+  .note { margin: 18px 0 0; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .note.wait::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+
+  .error { margin: 20px 0 0; font-size: 14px; color: var(--danger); }
+
+  /* progresso */
+  .name { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+  .stage { margin-top: 56px; }
+  .bar { position: relative; height: 2px; margin: 18px 0 12px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .bar > div { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--fg); transition: width .4s ease; }
+  .bar.indeterminate > div { width: 30%; animation: slide 1.3s ease-in-out infinite; }
+  @keyframes slide { from { left: -30%; } to { left: 100%; } }
+  .row { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  /* resultado */
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 56px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+  .meta { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .ghost {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px;
+    font-size: 14px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .ghost:hover { border-color: var(--faint); }
+  .text { margin-top: 30px; font-size: 17.5px; line-height: 1.75; }
+  .para { display: grid; grid-template-columns: 52px 1fr; gap: 0 18px; margin: 0 0 22px; }
+  .para time { padding-top: 5px; color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; user-select: none; }
+  .para p { margin: 0; overflow-wrap: anywhere; }
+  .empty { color: var(--muted); }
+  .warn { margin-top: 28px; font-size: 13px; color: var(--muted); }
+
+  footer { margin-top: 64px; font-size: 12.5px; color: var(--faint); }
+
+  @media (max-width: 560px) {
+    h1 { margin-top: 40px; }
+    .drop { padding: 40px 20px; }
+    .head { flex-direction: column; }
+    .para { grid-template-columns: 1fr; }
+    .para time { padding: 0 0 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i>transcritor</div>
+
+  <main>
+    <section id="start">
+      <h1>Áudio em texto.</h1>
+      <p class="lede">Português e inglês. Envie um arquivo e leia a transcrição aqui.</p>
+
+      <label class="drop" id="drop" tabindex="0">
+        <input type="file" id="file" accept="audio/*,video/*,.opus,.ogg,.oga,.m4a,.amr,.mkv,.webm" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5M4 20h16"/></svg>
+        <strong>Solte o arquivo aqui</strong>
+        <span>ou <u>escolha no computador</u> · áudio ou vídeo<span id="limit"></span></span>
+      </label>
+
+      <div class="options">
+        <div class="seg" role="radiogroup" aria-label="Idioma do áudio">
+          <button type="button" role="radio" aria-checked="true" data-lang="auto">Automático</button>
+          <button type="button" role="radio" aria-checked="false" data-lang="pt">Português</button>
+          <button type="button" role="radio" aria-checked="false" data-lang="en">Inglês</button>
+        </div>
+        <input id="terms" class="terms" type="text" maxlength="500" autocomplete="off" spellcheck="false"
+               placeholder="Nomes ou termos específicos (opcional)" aria-label="Nomes ou termos específicos">
+      </div>
+      <p class="note" id="note" hidden></p>
+    </section>
+
+    <section id="progress" class="stage" hidden aria-live="polite">
+      <p class="name" id="p-name"></p>
+      <div class="bar" id="bar"><div></div></div>
+      <div class="row"><span id="p-stage">Enviando</span><span id="p-pct"></span></div>
+    </section>
+
+    <section id="result" hidden>
+      <div class="head">
+        <div>
+          <p class="name" id="r-name"></p>
+          <p class="meta" id="r-meta"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost" id="copy">Copiar</button>
+          <button type="button" class="ghost" id="again">Nova transcrição</button>
+        </div>
+      </div>
+      <article class="text" id="text"></article>
+      <p class="warn" id="warn" hidden></p>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+  </main>
+
+  <footer>Processado neste servidor, sem serviços externos.</footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LANG_NAMES = { pt: "Português", en: "Inglês" };
+  const state = { lang: "auto", job: null, timer: null, maxBytes: 0, ready: false, failures: 0 };
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const clock = (s) => {
+    s = Math.max(0, Math.floor(s));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+  };
+  const human = (s) => {
+    s = Math.round(s);
+    if (s < 60) return `${s} s`;
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+    return h ? `${h} h ${pad(m)} min` : r ? `${m} min ${pad(r)} s` : `${m} min`;
+  };
+  const size = (b) => b >= 1024 ** 3 ? `${+(b / 1024 ** 3).toFixed(1)} GB` : `${Math.round(b / 1024 ** 2)} MB`;
+
+  function show(view) {
+    for (const id of ["start", "progress", "result"]) $(id).hidden = id !== view;
+  }
+  function setError(msg) {
+    $("error").textContent = msg || "";
+    $("error").hidden = !msg;
+  }
+  function setProgress(stage, fraction) {
+    $("p-stage").textContent = stage;
+    const bar = $("bar");
+    if (fraction == null) {
+      bar.classList.add("indeterminate");
+      bar.firstElementChild.style.width = "";
+      $("p-pct").textContent = "";
+    } else {
+      bar.classList.remove("indeterminate");
+      bar.firstElementChild.style.width = `${(fraction * 100).toFixed(1)}%`;
+      $("p-pct").textContent = `${Math.floor(fraction * 100)}%`;
+    }
+  }
+  function setHash(id) {
+    history.replaceState(null, "", id ? `#${id}` : location.pathname + location.search);
+  }
+  function reset(error) {
+    clearTimeout(state.timer);
+    state.job = null;
+    setHash(null);
+    $("file").value = "";
+    show("start");
+    setError(error);
+  }
+
+  // ---------------------------------------------------------------- status
+  async function checkServer() {
+    try {
+      const res = await fetch("api/status", { cache: "no-store" });
+      const s = await res.json();
+      state.maxBytes = s.max_bytes || 0;
+      $("limit").textContent = state.maxBytes ? ` até ${size(state.maxBytes)}` : "";
+      const note = $("note");
+      if (s.error) {
+        note.hidden = false; note.className = "note"; note.textContent = s.error;
+      } else if (!s.ready) {
+        note.hidden = false; note.className = "note wait"; note.textContent = "Preparando o modelo de transcrição…";
+        setTimeout(checkServer, 2000);
+      } else {
+        note.hidden = true;
+      }
+    } catch {
+      setTimeout(checkServer, 3000);
+    }
+  }
+
+  // ----------------------------------------------------------------- envio
+  function upload(file) {
+    if (!file) return;
+    if (state.maxBytes && file.size > state.maxBytes) {
+      setError(`O arquivo passa do limite de ${size(state.maxBytes)}.`);
+      return;
+    }
+    setError("");
+    show("progress");
+    $("p-name").textContent = file.name;
+    setProgress("Enviando", 0);
+
+    const form = new FormData();
+    form.append("arquivo", file);
+    form.append("idioma", state.lang);
+    form.append("termos", $("terms").value.trim());
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "api/transcricoes");
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgress("Enviando", e.loaded / e.total); };
+    xhr.upload.onload = () => setProgress("Processando o envio", null);
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch {}
+      if (xhr.status === 202 && data.id) {
+        state.job = data.id;
+        setHash(data.id);
+        render(data);
+      } else {
+        reset(data.detail || "Não foi possível enviar o arquivo.");
+      }
+    };
+    xhr.onerror = () => reset("Sem conexão com o servidor.");
+    xhr.send(form);
+  }
+
+  // ----------------------------------------------------------- acompanhamento
+  async function poll() {
+    clearTimeout(state.timer);
+    const id = state.job;
+    if (!id) return;
+    try {
+      const res = await fetch(`api/transcricoes/${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (id !== state.job) return;
+      if (res.status === 404) return reset("Esta transcrição não existe ou já expirou.");
+      state.failures = 0;
+      render(await res.json());
+    } catch {
+      state.failures += 1;
+      setProgress("Reconectando…", null);
+      state.timer = setTimeout(poll, Math.min(10000, 1000 * state.failures));
+    }
+  }
+
+  function render(job) {
+    $("p-name").textContent = job.filename;
+    if (job.status === "queued") {
+      show("progress");
+      setProgress(job.ahead ? `Na fila · ${job.ahead} antes deste` : "Na fila", null);
+    } else if (job.status === "processing") {
+      show("progress");
+      setProgress("Transcrevendo", job.progress);
+    } else if (job.status === "done") {
+      return showResult(job);
+    } else {
+      return reset(job.error || "Não foi possível transcrever este arquivo.");
+    }
+    state.timer = setTimeout(poll, 800);
+  }
+
+  function showResult(job) {
+    const r = job.result;
+    $("r-name").textContent = job.filename;
+
+    const langs = Object.keys(r.languages || {}).sort((a, b) => r.languages[b] - r.languages[a]);
+    const langText = langs.map((l) => LANG_NAMES[l] || l).join(" e ");
+    $("r-meta").textContent = [langText, human(r.duration), `transcrito em ${human(r.elapsed)}`]
+      .filter(Boolean).join(" · ");
+
+    const text = $("text");
+    text.replaceChildren();
+    if (!r.paragraphs.length) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "Nenhuma fala foi encontrada neste arquivo.";
+      text.append(p);
+    }
+    for (const para of r.paragraphs) {
+      const row = document.createElement("div");
+      row.className = "para";
+      const time = document.createElement("time");
+      time.textContent = clock(para.start);
+      const p = document.createElement("p");
+      p.textContent = para.text;
+      if (para.language) p.lang = para.language === "pt" ? "pt-BR" : para.language;
+      row.append(time, p);
+      text.append(row);
+    }
+
+    const warnings = (r.warnings || []).filter((w) => !/nenhuma fala/i.test(w));
+    $("warn").textContent = warnings.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    $("warn").hidden = !warnings.length;
+    setError("");
+    show("result");
+  }
+
+  // ------------------------------------------------------------- interação
+  for (const btn of document.querySelectorAll(".seg button")) {
+    btn.addEventListener("click", () => {
+      state.lang = btn.dataset.lang;
+      for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-checked", String(b === btn));
+    });
+  }
+
+  const drop = $("drop");
+  $("file").addEventListener("change", (e) => upload(e.target.files[0]));
+  drop.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); }
+  });
+  let depth = 0;
+  window.addEventListener("dragenter", (e) => { e.preventDefault(); if (!$("start").hidden) { depth++; drop.classList.add("over"); } });
+  window.addEventListener("dragleave", () => { depth = Math.max(0, depth - 1); if (!depth) drop.classList.remove("over"); });
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    depth = 0;
+    drop.classList.remove("over");
+    if (!$("start").hidden && e.dataTransfer.files.length) upload(e.dataTransfer.files[0]);
+  });
+
+  $("again").addEventListener("click", () => reset(""));
+  $("copy").addEventListener("click", async () => {
+    const content = [...document.querySelectorAll("#text .para p")].map((p) => p.textContent).join("\n\n");
+    try {
+      await navigator.clipboard.writeText(content);
+    } catch {
+      // fora de HTTPS a API de área de transferência não existe
+      const area = document.createElement("textarea");
+      area.value = content;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+    const btn = $("copy");
+    btn.textContent = "Copiado";
+    setTimeout(() => { btn.textContent = "Copiar"; }, 1600);
+  });
+
+  // link com #id (recarregar a página ou colar o endereço) retoma a transcrição
+  function followHash() {
+    const id = location.hash.slice(1);
+    if (!id || id === state.job) return;
+    state.job = id;
+    setError("");
+    $("p-name").textContent = "";
+    show("progress");
+    setProgress("Carregando", null);
+    poll();
+  }
+  window.addEventListener("hashchange", followHash);
+
+  checkServer();
+  followHash();
+})();
+</script>
+</body>
+</html>
