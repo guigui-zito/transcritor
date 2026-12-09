@@ -1,8 +1,14 @@
 # transcritor
 
-Transcrição de áudio e vídeo **100% local** em **português do Brasil** e **inglês**, com
+**English** · [Português](README.pt-BR.md)
+
+**Fully offline** audio and video transcription for **Brazilian Portuguese** and **English**, built on
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Whisper large-v3 via CTranslate2).
-Nenhum áudio sai do seu computador; a internet só é usada para baixar o modelo na primeira vez.
+No audio ever leaves your computer; the internet is only used to download the model the first time.
+
+Most transcription tools are tuned for English. This one is built around Brazilian Portuguese: it keeps
+punctuation and accents, avoids mistaking Portuguese for Spanish or Galician, and handles meetings that
+switch between Portuguese and English without translating the English parts.
 
 ```
 transcrever reuniao.m4a
@@ -10,49 +16,44 @@ transcrever reuniao.m4a
   → C:\gravacoes\{reuniao.txt, reuniao.srt}
 ```
 
-> **In English:** offline speech-to-text for Brazilian Portuguese and English, built on
-> faster-whisper (Whisper large-v3). It detects the language per segment, so mixed PT/EN meetings
-> are transcribed without the English parts being translated. It runs on NVIDIA GPUs (about 25x
-> real time on an RTX 5060) with automatic CPU fallback, processes whole folders in resumable
-> batches and writes TXT, SRT/VTT subtitles, word-level JSON and TSV. A small FastAPI web app lets
-> non-technical users drop a file in the browser. No audio ever leaves the machine.
+The command line and the web page are in Portuguese; the options are listed in English below.
 
-## Exemplo
+## Example
 
-[`exemplos/brascubas-pt-en.mp3`](exemplos/brascubas-pt-en.mp3) tem 25 s de leitura em português
-seguidos de um trecho em inglês. As saídas estão ao lado:
-[`.txt`](exemplos/brascubas-pt-en.txt) e [`.srt`](exemplos/brascubas-pt-en.srt).
+[`exemplos/brascubas-pt-en.mp3`](exemplos/brascubas-pt-en.mp3) has 25 s of reading in Portuguese
+followed by a passage in English. The outputs sit next to it:
+[`.txt`](exemplos/brascubas-pt-en.txt) and [`.srt`](exemplos/brascubas-pt-en.srt).
 
-![Transcrição no terminal](docs/terminal.png)
+![Transcription in the terminal](docs/terminal.png)
 
-![Mesmo arquivo pelo site](docs/site.png)
+![Same file through the web page](docs/site.png)
 
-A grafia antiga ("diffusa", "connubio") é a do texto original de 1881: o Whisper conhece a obra e
-reproduz a ortografia da época. Nomes de autores estrangeiros saem errados ("um ster", "um lamb"); com
-`--termos "Sterne, Xavier de Maistre"` o mesmo trecho sai "de um Sterne, de um Lamb ou de um Maistre".
+The old spelling ("diffusa", "connubio") comes from the original 1881 text: Whisper knows the book and
+reproduces the period spelling. Names of foreign authors come out wrong ("um ster", "um lamb"); with
+`--termos "Sterne, Xavier de Maistre"` the same passage becomes "de um Sterne, de um Lamb ou de um Maistre".
 
-O trecho em português vem do capítulo 1 de *Memórias Póstumas de Brás Cubas*, de Machado de Assis,
-na gravação do [LibriVox](https://archive.org/details/memoriaspostumas_debrascubas_1912_librivox)
-(domínio público). O trecho em inglês foi gerado com a síntese de voz do Windows.
+The Portuguese passage is from chapter 1 of *Memórias Póstumas de Brás Cubas* by Machado de Assis, in
+the [LibriVox](https://archive.org/details/memoriaspostumas_debrascubas_1912_librivox) recording
+(public domain). The English passage was generated with the Windows text-to-speech voice.
 
-## Recursos
+## Features
 
-- **Qualquer formato** que o FFmpeg lê: mp3, wav, m4a, ogg/opus (WhatsApp), flac, mp4, mkv, webm…
-- **PT-BR, inglês e áudios mistos**: o idioma é detectado *trecho a trecho*, restrito a PT/EN.
-  Isso evita confundir português com espanhol/galego e evita que o Whisper *traduza* a parte em
-  inglês de uma reunião em português.
-- **GPU NVIDIA com fallback automático para CPU** (inclusive se a GPU falhar no meio do arquivo);
-  se faltar memória de vídeo, o tamanho do lote é reduzido sozinho.
-- **Saídas** `txt` (parágrafos), `srt`/`vtt` (legendas de até 2 linhas, cortadas nas pausas),
-  `json` (compatível com o JSON do Whisper, com tempo e confiança de cada palavra) e `tsv`.
-- **Lotes de arquivos/pastas**, retomável: arquivos já transcritos são pulados, um arquivo com erro
-  não interrompe os outros e as saídas são gravadas de forma atômica (nunca ficam pela metade).
-- **Vocabulário personalizado** (`--termos`) para nomes próprios, siglas e jargão.
-- **Site próprio** (`transcrever-web`): envie o arquivo pelo navegador e leia o texto na página.
+- **Any format** FFmpeg can read: mp3, wav, m4a, ogg/opus (WhatsApp), flac, mp4, mkv, webm…
+- **Brazilian Portuguese, English and mixed audio**: the language is detected *per segment*, limited to
+  PT/EN. This avoids confusing Portuguese with Spanish/Galician and stops Whisper from *translating*
+  the English part of a Portuguese meeting.
+- **NVIDIA GPU with automatic CPU fallback** (even if the GPU fails mid-file); when video memory runs
+  out, the batch size shrinks on its own.
+- **Outputs** `txt` (paragraphs), `srt`/`vtt` (subtitles of up to 2 lines, split at pauses), `json`
+  (compatible with Whisper's JSON, with timing and confidence for every word) and `tsv`.
+- **Batches of files and folders**, resumable: files already transcribed are skipped, a failing file
+  does not stop the others, and outputs are written atomically (never half-written).
+- **Custom vocabulary** (`--termos`) for names, acronyms and jargon.
+- **Built-in web page** (`transcrever-web`): upload a file in the browser and read the text on the page.
 
-## Instalação (Windows)
+## Installation (Windows)
 
-Pré-requisitos: [uv](https://docs.astral.sh/uv/) e, recomendado, o FFmpeg.
+Requirements: [uv](https://docs.astral.sh/uv/) and, recommended, FFmpeg.
 
 ```bash
 winget install astral-sh.uv
@@ -62,21 +63,21 @@ winget install astral-sh.uv
 winget install Gyan.FFmpeg
 ```
 
-Depois, dê dois cliques em **`instalar.bat`**. Ele detecta a GPU, instala as dependências
-(incluindo o cuBLAS, sem precisar do CUDA Toolkit), baixa o modelo (~3 GB) e roda o diagnóstico.
+Then double-click **`instalar.bat`**. It detects the GPU, installs the dependencies (including cuBLAS,
+without the CUDA Toolkit), downloads the model (~3 GB) and runs the diagnostics.
 
-Instalação manual equivalente:
+Equivalent manual install:
 
 ```bash
 uv sync --extra gpu
 ```
 
-(sem GPU NVIDIA: `uv sync`). Em Linux/macOS os mesmos comandos funcionam.
+(without an NVIDIA GPU: `uv sync`). The same commands work on Linux/macOS.
 
-## Uso
+## Usage
 
-**Arrastar e soltar:** arraste arquivos ou pastas sobre `transcrever.bat`. As transcrições são
-salvas ao lado de cada áudio.
+**Drag and drop:** drop files or folders onto `transcrever.bat`. Transcripts are saved next to each
+audio file.
 
 **Terminal:**
 
@@ -92,130 +93,130 @@ uv run transcrever gravacoes/ -r -f txt,srt,json -o transcricoes/
 uv run transcrever entrevista.mp3 -i pt --termos "Kubernetes, Itaú, OKR, Ana Luíza"
 ```
 
-### Opções principais
+### Main options
 
-| Opção | Padrão | Descrição |
+| Option | Default | Description |
 |---|---|---|
-| `-i, --idioma` | `auto` | `auto` detecta por trecho entre `--candidatos`; `pt`/`en` fixa o idioma (um pouco mais rápido). Outros códigos do Whisper também funcionam. |
-| `--candidatos` | `pt,en` | Idiomas possíveis no modo `auto`. |
-| `-f, --formatos` | `txt,srt` | Qualquer combinação de `txt,srt,vtt,json,tsv`, ou `todos`. |
-| `-o, --saida` | pasta do áudio | Pasta de saída. |
-| `-r, --recursivo` | — | Inclui subpastas. |
-| `--sobrescrever` | — | Refaz arquivos já transcritos. |
-| `-m, --modelo` | `auto` | `large-v3` na GPU, `large-v3-turbo` na CPU. Aceita `medium`, `small`, uma pasta com modelo CTranslate2 ou um repositório do Hugging Face. |
-| `--modo` | `lote` | `lote` decodifica vários trechos em paralelo e refaz só os suspeitos; `sequencial` usa fallback de temperatura em todos (~2x mais lento). |
-| `--termos` | — | Nomes e termos que o modelo deve reconhecer. |
-| `--contexto` | — | Texto de contexto/estilo para orientar o modelo. |
-| `--dispositivo` | `auto` | `cuda` ou `cpu` para forçar. |
-| `--sem-vad` / `--vad-limiar` | `0.5` | Desliga ou ajusta o detector de voz (menor capta fala mais baixa). |
-| `--normalizar` | — | Normaliza o volume antes (gravações muito baixas). |
-| `--offline` | — | Nunca acessa a internet (o modelo precisa estar baixado). |
-| `--diagnostico` | — | Mostra GPU, bibliotecas, ffmpeg e modelos em cache. |
+| `-i, --idioma` | `auto` | `auto` detects per segment among `--candidatos`; `pt`/`en` fixes the language (a bit faster). Other Whisper language codes also work. |
+| `--candidatos` | `pt,en` | Possible languages in `auto` mode. |
+| `-f, --formatos` | `txt,srt` | Any combination of `txt,srt,vtt,json,tsv`, or `todos` (all). |
+| `-o, --saida` | audio folder | Output folder. |
+| `-r, --recursivo` | — | Include subfolders. |
+| `--sobrescrever` | — | Redo files already transcribed. |
+| `-m, --modelo` | `auto` | `large-v3` on GPU, `large-v3-turbo` on CPU. Accepts `medium`, `small`, a folder with a CTranslate2 model or a Hugging Face repository. |
+| `--modo` | `lote` | `lote` (batch) decodes many segments in parallel and redoes only suspicious ones; `sequencial` uses temperature fallback everywhere (~2x slower). |
+| `--termos` | — | Names and terms the model should recognize. |
+| `--contexto` | — | Context/style text to guide the model. |
+| `--dispositivo` | `auto` | `cuda` or `cpu` to force one. |
+| `--sem-vad` / `--vad-limiar` | `0.5` | Turn off or tune the voice detector (lower picks up quieter speech). |
+| `--normalizar` | — | Normalize the volume first (very quiet recordings). |
+| `--offline` | — | Never go online (the model must already be downloaded). |
+| `--diagnostico` | — | Show GPU, libraries, ffmpeg and cached models. |
 
-Lista completa: `uv run transcrever --help`.
+Full list: `uv run transcrever --help`.
 
-## Site (navegador)
+## Web page
 
-Dê dois cliques em **`iniciar-site.bat`**, ou:
+Double-click **`iniciar-site.bat`**, or:
 
 ```bash
 uv run transcrever-web
 ```
 
-Abra http://127.0.0.1:8000, solte um arquivo de áudio ou vídeo e o texto aparece na própria página,
-em parágrafos com o tempo de início. A página mostra o progresso real (envio, fila, transcrição),
-tem botão para copiar o texto e o link (`/#id`) continua valendo se a página for recarregada.
+Open http://127.0.0.1:8000, drop an audio or video file and the text appears on the page, in
+paragraphs with start times. The page shows real progress (upload, queue, transcription), has a copy
+button, and the link (`/#id`) still works after a reload.
 
-O servidor usa o mesmo motor da linha de comando (detecção de idioma por trecho, reparo de trechos,
-filtros de alucinação), atende um arquivo por vez na GPU e coloca os demais numa fila.
+The server uses the same engine as the command line (per-segment language detection, segment repair,
+hallucination filters), handles one file at a time on the GPU and queues the rest.
 
-- O arquivo enviado é apagado assim que a transcrição termina.
-- O texto fica só na memória do servidor e some depois de `--retencao` minutos (padrão: 60).
-- Nada é salvo em disco e nenhum serviço externo é chamado.
+- The uploaded file is deleted as soon as the transcription finishes.
+- The text stays only in server memory and disappears after `--retencao` minutes (default: 60).
+- Nothing is written to disk and no external service is called.
 
-| Opção | Padrão | Descrição |
+| Option | Default | Description |
 |---|---|---|
-| `--host` | `127.0.0.1` | Só este computador. Use `0.0.0.0` para aceitar conexões da rede ou de um proxy. |
-| `--porta` | `8000` | Porta HTTP. |
-| `--max-mb` | `2048` | Tamanho máximo por arquivo. |
-| `--max-fila` | `20` | Arquivos aguardando, no máximo (acima disso o site pede para tentar mais tarde). |
-| `--retencao` | `60` | Minutos que o texto fica disponível depois de pronto. |
-| `--abrir` | — | Abre o navegador ao iniciar. |
+| `--host` | `127.0.0.1` | This computer only. Use `0.0.0.0` to accept connections from the network or a proxy. |
+| `--porta` | `8000` | HTTP port. |
+| `--max-mb` | `2048` | Maximum size per file. |
+| `--max-fila` | `20` | Maximum files waiting (above that the page asks to try again later). |
+| `--retencao` | `60` | Minutes the text stays available once ready. |
+| `--abrir` | — | Open the browser on start. |
 
-As opções de modelo (`-m`, `--modo`, `--dispositivo`, `--contexto`, `--sem-vad`…) também valem
-para o servidor. Idioma e termos são escolhidos por quem envia, na própria página.
+The model options (`-m`, `--modo`, `--dispositivo`, `--contexto`, `--sem-vad`…) also apply to the
+server. Language and terms are chosen by whoever uploads, on the page itself.
 
-### Publicando em um site
+### Putting it on a website
 
-O jeito recomendado é deixar o servidor ouvindo só localmente e colocar um proxy reverso com HTTPS
-na frente (Caddy, nginx, Cloudflare Tunnel…). Exemplo com Caddy:
+The recommended setup is to keep the server listening locally and put an HTTPS reverse proxy in front
+of it (Caddy, nginx, Cloudflare Tunnel…). Example with Caddy:
 
 ```
-transcrever.seudominio.com {
+transcrever.yourdomain.com {
     reverse_proxy 127.0.0.1:8000
 }
 ```
 
-Com nginx, aumente o limite de upload (`client_max_body_size 2g;`) e o tempo de leitura
-(`proxy_read_timeout 300s;`). A página usa endereços relativos, então também funciona num
-subcaminho (ex.: `seudominio.com/transcrever/`, com a barra final) e dentro de um `<iframe>`.
+With nginx, raise the upload limit (`client_max_body_size 2g;`) and the read timeout
+(`proxy_read_timeout 300s;`). The page uses relative URLs, so it also works under a subpath (e.g.
+`yourdomain.com/transcrever/`, with the trailing slash) and inside an `<iframe>`.
 
-> **Atenção:** o servidor não tem login. Se ele ficar público, qualquer pessoa com o endereço pode
-> usar a sua GPU. Para uso restrito, proteja a rota no proxy (por exemplo `basic_auth` no Caddy ou
-> Cloudflare Access).
+> **Warning:** the server has no login. If it is public, anyone with the address can use your GPU.
+> For restricted use, protect the route at the proxy (for example `basic_auth` in Caddy or Cloudflare
+> Access).
 
-## Como funciona
+## How it works
 
-1. **Decodificação**: o FFmpeg converte qualquer entrada para mono 16 kHz (com o decodificador
-   PyAV embutido como alternativa se o FFmpeg não estiver instalado).
-2. **Detecção de voz (Silero VAD)**: encontra os trechos com fala e os silêncios reais, e agrupa a
-   fala em janelas de até 30 s sem cortar palavras. Silêncio e ruído nunca chegam ao modelo, que é a
-   principal causa de "alucinações".
-3. **Idioma por trecho**: cada janela vota entre PT e EN; ela só sai do idioma principal com
-   evidência forte (≥ 85% e ≥ 2 s), para não alternar em trechos curtos como "ok".
-4. **Transcrição em lote** na GPU, com alinhamento por palavra.
-5. **Controle de qualidade**: trechos com texto repetitivo (loop) ou baixa confiança são refeitos
-   com o decodificador sequencial e fallback de temperatura; trechos que saem sem pontuação são
-   refeitos pelo outro decodificador; janelas longas que voltam com quase nenhum texto (sintoma de
-   janela com dois idiomas, em que o Whisper descarta um deles) também são refeitas. Frases típicas de alucinação ("Legendas pela comunidade
-   Amara.org", "Thank you." em silêncio…) são removidas quando o modelo estava inseguro.
-6. **Pós-processamento**: corrige palavras "esticadas" sobre pausas usando os silêncios do VAD,
-   re-segmenta em frases, legendas e parágrafos.
+1. **Decoding**: FFmpeg converts any input to 16 kHz mono (with the bundled PyAV decoder as a fallback
+   when FFmpeg is not installed).
+2. **Voice detection (Silero VAD)**: finds the speech and the real silences, and groups speech into
+   windows of up to 30 s without cutting words. Silence and noise never reach the model, which is the
+   main cause of "hallucinations".
+3. **Language per segment**: each window votes between PT and EN; it only leaves the main language
+   with strong evidence (≥ 85% and ≥ 2 s), so short bits like "ok" don't flip it.
+4. **Batch transcription** on the GPU, with word-level alignment.
+5. **Quality control**: segments with repetitive text (loops) or low confidence are redone with the
+   sequential decoder and temperature fallback; segments that come out without punctuation are redone
+   with the other decoder; long windows that come back with almost no text (a sign of a window mixing
+   two languages, where Whisper drops one of them) are also redone. Typical hallucinated phrases
+   ("Legendas pela comunidade Amara.org", "Thank you." over silence…) are removed when the model was
+   unsure.
+6. **Post-processing**: fixes words "stretched" over pauses using the VAD silences, and re-segments
+   into sentences, subtitles and paragraphs.
 
-Um detalhe que faz diferença: no modo em lote, o Whisper frequentemente gera texto todo em
-minúsculas e sem pontuação nem acentos (14 de 46 trechos num audiolivro em PT, 7 de 8 em outro).
-Um prompt neutro e bem pontuado no idioma do trecho resolve isso (0 trechos afetados nos testes) e
-não vaza para a transcrição.
+One detail that matters: in batch mode, Whisper often outputs Portuguese all in lowercase, without
+punctuation or accents (14 of 46 segments in one Portuguese audiobook, 7 of 8 in another). A neutral,
+well-punctuated prompt in the segment's language fixes it (0 affected segments in the tests) and does
+not leak into the transcript.
 
-## Desempenho medido
+## Measured performance
 
-RTX 5060 8 GB, modelo large-v3 em float16:
+RTX 5060 8 GB, large-v3 model in float16:
 
-| Arquivo | Modo lote | Modo sequencial |
+| File | Batch mode | Sequential mode |
 |---|---|---|
-| Audiolivro PT-BR, 18 min 35 s | 44 s (25x) | 1 min 49 s (10x) |
-| PT + EN misturados, 1 min 45 s | 6 s (17x) | 8 s (13x) |
+| Brazilian Portuguese audiobook, 18 min 35 s | 44 s (25x) | 1 min 49 s (10x) |
+| Mixed PT + EN, 1 min 45 s | 6 s (17x) | 8 s (13x) |
 
-Na CPU (large-v3 int8) a velocidade fica perto do tempo real; `-m large-v3-turbo` (padrão na CPU)
-ou `-m small` são bem mais rápidos.
+On CPU (large-v3 int8) speed is close to real time; `-m large-v3-turbo` (the CPU default) or
+`-m small` are much faster.
 
-## Solução de problemas
+## Troubleshooting
 
-- **Rode `uv run transcrever --diagnostico`** primeiro: ele mostra se a GPU e o cuBLAS foram
-  encontrados e quais modelos estão no cache.
-- **Está usando a CPU apesar de ter GPU NVIDIA**: instale com `uv sync --extra gpu` e atualize o
-  driver da NVIDIA (CUDA 12.8+ é necessário para placas RTX série 50).
-- **Nomes próprios errados**: use `--termos "Nome Sobrenome, Empresa"`.
-- **Trechos de fala baixa ignorados**: tente `--vad-limiar 0.3` ou `--normalizar`; em último caso,
-  `--sem-vad`.
-- **Áudio em outro idioma**: aparece um aviso; use `--idioma es` (ou o código correspondente).
-- **Fala que troca de idioma no meio da mesma frase**: a menor unidade de idioma é a janela de até
-  30 s; a parte minoritária dentro da janela pode sair no idioma predominante ou ficar de fora
-  (no exemplo acima, a primeira frase em inglês, "Now a short part in English", não aparece).
-- **Erro em um arquivo**: os demais continuam; o resumo final lista os que falharam e o código de
-  saída é 1. `-v` mostra detalhes.
+- **Run `uv run transcrever --diagnostico`** first: it shows whether the GPU and cuBLAS were found and
+  which models are cached.
+- **Using the CPU despite an NVIDIA GPU**: install with `uv sync --extra gpu` and update the NVIDIA
+  driver (CUDA 12.8+ is required for RTX 50 series cards).
+- **Wrong names**: use `--termos "First Last, Company"`.
+- **Quiet speech skipped**: try `--vad-limiar 0.3` or `--normalizar`; as a last resort, `--sem-vad`.
+- **Audio in another language**: a warning appears; use `--idioma es` (or the matching code).
+- **Speech that switches language mid-sentence**: the smallest language unit is the window of up to
+  30 s; the minority part inside a window may come out in the main language or be left out (in the
+  example above, the first English sentence, "Now a short part in English", is missing).
+- **Error in one file**: the others continue; the final summary lists the failures and the exit code
+  is 1. `-v` shows details.
 
-## Uso como biblioteca
+## Use as a library
 
 ```python
 from transcritor.engine import Options, Transcriber
@@ -227,21 +228,21 @@ for seg in result.segments:
     print(f"{seg.start:7.2f}  {seg.text}")
 ```
 
-## Testes
+## Tests
 
 ```bash
 uv run pytest
 ```
 
-Os testes da API web usam um transcritor falso, sem carregar o modelo. Testes ponta a ponta com o
-modelo real (usam a síntese de voz do Windows):
+The web API tests use a fake transcriber, without loading the model. End-to-end tests with the real
+model (they use the Windows text-to-speech voice):
 
 ```bash
 TRANSCRITOR_INTEGRACAO=1 uv run pytest tests/test_integracao.py
 ```
 
-## Licença
+## License
 
-Código sob a licença [MIT](LICENSE). O áudio de exemplo pode ser usado livremente: a leitura em
-português é do LibriVox, em domínio público, e o trecho em inglês foi gerado para este projeto com a
-síntese de voz do Windows.
+Code under the [MIT](LICENSE) license. The example audio can be used freely: the Portuguese reading is
+from LibriVox, in the public domain, and the English passage was generated for this project with the
+Windows text-to-speech voice.
