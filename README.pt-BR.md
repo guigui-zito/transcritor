@@ -2,15 +2,45 @@
 
 [English](README.md) · **Português**
 
+[![Testes](https://github.com/guigui-zito/transcritor/actions/workflows/tests.yml/badge.svg)](https://github.com/guigui-zito/transcritor/actions/workflows/tests.yml)
+[![Licença: MIT](https://img.shields.io/github/license/guigui-zito/transcritor)](LICENSE)
+
 Transcrição de áudio e vídeo **100% local** em **português do Brasil** e **inglês**, com
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Whisper large-v3 via CTranslate2).
-Nenhum áudio sai do seu computador; a internet só é usada para baixar o modelo na primeira vez.
 
-```
-transcrever reuniao.m4a
-✓ reuniao.m4a | 18:35 de áudio em 0:44 (25.3x) | idioma pt 100%
-  → C:\gravacoes\{reuniao.txt, reuniao.srt}
-```
+![Transcrição do arquivo de exemplo, seguida do texto e da legenda gerados](docs/demo.gif)
+
+<sub>Execução real numa RTX 5060 com o exemplo em domínio público abaixo. O carregamento do modelo
+(~7 s) foi encurtado no GIF; o resto está na velocidade real.</sub>
+
+## O problema
+
+Reuniões, aulas, entrevistas e áudios de WhatsApp viram horas de gravação que ninguém tem tempo de
+ouvir de novo. Os serviços de transcrição na nuvem exigem enviar conversas privadas para terceiros, e a
+maioria das ferramentas é pensada para o inglês. Em português do Brasil, o Whisper puro costuma
+confundir o idioma com espanhol, gerar trechos inteiros em minúsculas, sem pontuação nem acentos, e
+traduzir a parte em inglês de uma reunião mista em vez de transcrevê-la.
+
+## A solução
+
+Uma ferramenta de linha de comando e um site simples que rodam inteiramente no seu computador:
+
+- **Idioma detectado trecho a trecho**, limitado a português e inglês, para que reuniões mistas
+  mantenham cada parte no seu idioma.
+- **Controle de qualidade em cada trecho**: loops, baixa confiança, falta de pontuação e fala perdida
+  são detectados, e o trecho é transcrito de novo com outra estratégia.
+- **Detecção de voz antes do modelo**, para que silêncio e ruído não virem frases inventadas.
+- **Processamento de pastas inteiras**, retomável, com saída em texto, legendas (SRT/VTT), JSON com
+  cada palavra e TSV.
+
+## O resultado
+
+- **Nenhum áudio sai do computador**: a internet só é usada para baixar o modelo na primeira vez.
+- **Cerca de 25x o tempo real** numa RTX 5060: um audiolivro de 18 min 35 s em português em 44 s (veja
+  [desempenho medido](#desempenho-medido)), com fallback automático para a CPU quando não há GPU.
+- **Português com pontuação e acentos**: os trechos sem pontuação num audiolivro em português caíram
+  de 14 em 46 para 0 nos testes.
+- **Fácil para quem não é técnico**: basta arrastar os arquivos sobre um `.bat` ou soltá-los no site.
 
 ## Exemplo
 

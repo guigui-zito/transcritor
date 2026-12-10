@@ -2,19 +2,45 @@
 
 **English** · [Português](README.pt-BR.md)
 
+[![Tests](https://github.com/guigui-zito/transcritor/actions/workflows/tests.yml/badge.svg)](https://github.com/guigui-zito/transcritor/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/github/license/guigui-zito/transcritor)](LICENSE)
+
 **Fully offline** audio and video transcription for **Brazilian Portuguese** and **English**, built on
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (Whisper large-v3 via CTranslate2).
-No audio ever leaves your computer; the internet is only used to download the model the first time.
 
-Most transcription tools are tuned for English. This one is built around Brazilian Portuguese: it keeps
-punctuation and accents, avoids mistaking Portuguese for Spanish or Galician, and handles meetings that
-switch between Portuguese and English without translating the English parts.
+![Transcribing the example file, then showing the text and the subtitles](docs/demo.gif)
 
-```
-transcrever reuniao.m4a
-✓ reuniao.m4a | 18:35 de áudio em 0:44 (25.3x) | idioma pt 100%
-  → C:\gravacoes\{reuniao.txt, reuniao.srt}
-```
+<sub>A real run on an RTX 5060 with the public-domain example below. The ~7 s model loading was
+shortened in the GIF; everything else runs at real speed.</sub>
+
+## The problem
+
+Meetings, classes, interviews and WhatsApp voice notes pile up as audio nobody has time to listen to
+again. Cloud transcription services mean sending private conversations to a third party, and most
+tools are tuned for English. With Brazilian Portuguese, plain Whisper often confuses it with Spanish,
+outputs whole passages in lowercase without punctuation or accents, and translates the English parts
+of a mixed Portuguese/English meeting instead of transcribing them.
+
+## The solution
+
+A command-line tool and a small web page that run entirely on your own computer:
+
+- **Language detected per segment**, limited to Portuguese and English, so mixed meetings keep each
+  part in its own language.
+- **Quality checks on every segment**: loops, low confidence, missing punctuation and lost speech are
+  detected and the segment is decoded again with a different strategy.
+- **Voice detection before the model**, so silence and noise never turn into invented sentences.
+- **Batch processing of whole folders**, resumable, with text, subtitles (SRT/VTT), word-level JSON
+  and TSV as output.
+
+## The result
+
+- **No audio leaves the machine**: the internet is only used to download the model the first time.
+- **About 25x real time** on an RTX 5060: an 18 min 35 s Portuguese audiobook in 44 s (see
+  [measured performance](#measured-performance)), with automatic CPU fallback when there is no GPU.
+- **Punctuated, accented Portuguese**: lowercase/unpunctuated segments in a Portuguese audiobook went
+  from 14 of 46 to 0 in the tests.
+- **Usable by non-technical people**: drag files onto a `.bat` file, or drop them on the web page.
 
 The command line and the web page are in Portuguese; the options are listed in English below.
 
